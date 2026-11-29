@@ -22,7 +22,7 @@ Open http://127.0.0.1:5000
 
 ## Screenshots
  - log in - 
-<img width="200" height="450" alt="Screenshot 2026-11-29 170756" src="https://github.com/user-attachments/assets/f98621b3-8869-40e2-b08b-5505c86a2aa7" />
+<img width="200" height="400" alt="Screenshot 2026-11-29 170756" src="https://github.com/user-attachments/assets/f98621b3-8869-40e2-b08b-5505c86a2aa7" />
 
  - Create account -
 <img width="368" height="582" alt="Screenshot 2026-11-29 170816" src="https://github.com/user-attachments/assets/9d2b8dc2-a162-4795-821b-a1604e6d62d7" />
