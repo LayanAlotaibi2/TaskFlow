@@ -1,16 +1,35 @@
 # TaskFlow
 
-A mobile-style, multi-user task manager web app built with Flask and SQLite.
+TaskFlow is a mobile-style, multi-user task management web application built with Python, Flask, and SQLite. It helps users organize, manage, and track their daily tasks through a simple and user-friendly interface
 
 ## Features
-- Mobile-app-style interface with instant sign-in after registration, plus login with hashed passwords
-- Add, edit, delete, and complete tasks (CRUD)
-- Search tasks and filter by status
-- Each user sees only their own tasks
+- User registration and login with secure password hashing.
+- Automatic sign-in after successful registration.
+- Add, edit, delete, and mark tasks as completed (CRUD operations).
+- Search tasks and filter them by completion status.
+- User-specific task management, ensuring each user can access only their own tasks.
+- Responsive, mobile-style user interface.
+
 
 ## Tech stack
-Python, Flask, SQLite
+- Backend: Python, Flask
+- Database: SQLite
+- Frontend: HTML
 
+## Key Concepts
+- CRUD operations (Create, Read, Update, Delete).
+- Database design and SQL queries.
+- User authentication and session management.
+- Data organization and user-specific access control.
+- Backend and frontend integration.
+
+## Project Goal
+To build a practical task management application while applying web development, database management, and authentication concepts.
+
+## Future Improvements
+- Task deadlines and reminders.
+- Task priority levels.
+- Dashboard with task statistics.
 
 ## Screenshots
  - log in - 
