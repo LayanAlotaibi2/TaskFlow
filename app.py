@@ -1,4 +1,3 @@
-
 import sqlite3
 from functools import wraps
 
@@ -10,24 +9,22 @@ app = Flask(__name__)
 app.secret_key = "change-this-to-a-long-random-string"
 DATABASE = "tasks.db"
 
-def get_db():
 
+def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DATABASE)
-        g.db.row_factory = sqlite3.Row  
+        g.db.row_factory = sqlite3.Row
     return g.db
 
 
 @app.teardown_appcontext
 def close_db(exception):
-    
     db = g.pop("db", None)
     if db is not None:
         db.close()
 
 
 def init_db():
-
     db = sqlite3.connect(DATABASE)
     db.executescript("""
         CREATE TABLE IF NOT EXISTS users (
@@ -49,9 +46,7 @@ def init_db():
     db.close()
 
 
-
 def login_required(view):
-    
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "user_id" not in session:
@@ -61,7 +56,6 @@ def login_required(view):
 
 
 def get_task_or_404(task_id):
-
     task = get_db().execute(
         "SELECT * FROM tasks WHERE id = ? AND user_id = ?",
         (task_id, session["user_id"]),
@@ -69,7 +63,6 @@ def get_task_or_404(task_id):
     if task is None:
         abort(404)
     return task
-
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -81,15 +74,17 @@ def register():
             flash("Enter a username and a password of at least 6 characters.", "danger")
         else:
             try:
-                get_db().execute(
+                cur = get_db().execute(
                     "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-                    
                     (username, generate_password_hash(password)),
                 )
                 get_db().commit()
-                flash("Account created. You can log in now.", "success")
-                return redirect(url_for("login"))
-            except sqlite3.IntegrityError:  
+                session.clear()
+                session["user_id"] = cur.lastrowid
+                session["username"] = username
+                flash("Welcome to TaskFlow!", "success")
+                return redirect(url_for("index"))
+            except sqlite3.IntegrityError:
                 flash("That username is taken. Try another one.", "danger")
     return render_template("register.html")
 
@@ -102,7 +97,6 @@ def login():
         user = get_db().execute(
             "SELECT * FROM users WHERE username = ?", (username,)
         ).fetchone()
-        
         if user and check_password_hash(user["password_hash"], password):
             session.clear()
             session["user_id"] = user["id"]
@@ -118,12 +112,11 @@ def logout():
     return redirect(url_for("login"))
 
 
-
 @app.route("/")
 @login_required
 def index():
-    q = request.args.get("q", "").strip()         
-    status = request.args.get("status", "")          
+    q = request.args.get("q", "").strip()
+    status = request.args.get("status", "")
     sql = "SELECT * FROM tasks WHERE user_id = ?"
     params = [session["user_id"]]
     if q:
@@ -137,7 +130,7 @@ def index():
     return render_template("index.html", tasks=tasks, q=q, status=status)
 
 
-@app.route("/add", methods=["POST"])  
+@app.route("/add", methods=["POST"])
 @login_required
 def add():
     title = request.form["title"].strip()
@@ -154,7 +147,7 @@ def add():
     return redirect(url_for("index"))
 
 
-@app.route("/edit/<int:task_id>", methods=["GET", "POST"])  
+@app.route("/edit/<int:task_id>", methods=["GET", "POST"])
 @login_required
 def edit(task_id):
     task = get_task_or_404(task_id)
@@ -174,9 +167,9 @@ def edit(task_id):
     return render_template("edit.html", task=task)
 
 
-@app.route("/toggle/<int:task_id>", methods=["POST"])
+@app.route("/done/<int:task_id>", methods=["POST"])
 @login_required
-def toggle(task_id):
+def done(task_id):
     task = get_task_or_404(task_id)
     new_status = "Done" if task["status"] == "Pending" else "Pending"
     get_db().execute("UPDATE tasks SET status = ? WHERE id = ?", (new_status, task_id))
@@ -184,7 +177,7 @@ def toggle(task_id):
     return redirect(url_for("index"))
 
 
-@app.route("/delete/<int:task_id>", methods=["POST"])  
+@app.route("/delete/<int:task_id>", methods=["POST"])
 @login_required
 def delete(task_id):
     get_task_or_404(task_id)
