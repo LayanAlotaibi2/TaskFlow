@@ -9,16 +9,8 @@ A mobile-style, multi-user task manager web app built with Flask and SQLite.
 - Each user sees only their own tasks
 
 ## Tech stack
-Python, Flask, SQLite, Jinja2, Bootstrap
+Python, Flask, SQLite
 
-## Run locally
-```bash
-python -m venv venv
-venv\Scripts\activate        # Windows (macOS/Linux: source venv/bin/activate)
-pip install -r requirements.txt
-python app.py
-```
-Open http://127.0.0.1:5000
 
 ## Screenshots
  - log in - 
