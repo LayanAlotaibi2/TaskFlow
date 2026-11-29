@@ -35,8 +35,8 @@ Open http://127.0.0.1:5000
 
 - pending tasks -
 <img width="200" height="400" alt="Screenshot 2026-11-29 171956" src="https://github.com/user-attachments/assets/6a826fbb-ea5c-48a7-bbca-09d6413f22f1" />
+
 - done tasks -
-- 
 <img width="200" height="400" alt="Screenshot 2026-11-29 172005" src="https://github.com/user-attachments/assets/5714f8eb-942e-4fe4-a8ba-7a1412409750" />
 
 - all tasks -
