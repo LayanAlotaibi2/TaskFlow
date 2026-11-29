@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>TaskFlow</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --brand:#0F766E; --brand-dark:#0B5A54; --bg:#EEF2F1; --ink:#16302D; --muted:#6B7F7B; }
+    body { background:#D5DFDD; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+
+    /* ===== إطار الجوال ===== */
+    .notch, .home-bar { display:none; }
+    .phone { max-width:480px; margin:0 auto; background:var(--bg); }
+    .screen { min-height:100vh; }
+    @media (min-width:600px) {
+      body { min-height:100vh; display:flex; align-items:center; justify-content:center;
+             background:radial-gradient(circle at 30% 20%, #E7EFED, #B9C9C5); }
+      .phone { position:relative; width:392px; height:min(820px, 94vh); margin:0; background:var(--bg);
+               border:12px solid #111; border-radius:48px; overflow:hidden;
+               box-shadow:0 0 0 2px #3a3a3a, 0 35px 80px rgba(0,0,0,.35); }
+      .screen { height:100%; min-height:0; overflow-y:auto; scrollbar-width:none; }
+      .screen::-webkit-scrollbar { display:none; }
+      .notch { display:block; position:absolute; top:0; left:50%; transform:translateX(-50%);
+               width:126px; height:26px; background:#111; border-radius:0 0 18px 18px; z-index:30; }
+      .home-bar { display:block; position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+                  width:120px; height:5px; background:rgba(0,0,0,.55); border-radius:5px; z-index:30; }
+      .topbar { padding-top:40px !important; }
+    }
+
+    /* ===== التطبيق ===== */
+    .app { min-height:100%; background:var(--bg); }
+    .topbar { background:var(--brand); color:#fff; padding:20px 20px 22px; border-radius:0 0 26px 26px;
+              display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:1.4rem; font-weight:700; margin:0; letter-spacing:.2px; }
+    .brand img { width:30px; height:30px; filter:brightness(0) invert(1); }
+    .auth-logo { display:block; width:88px; height:88px; margin:0 auto 14px; }
+    .topbar .user { font-size:.85rem; opacity:.9; }
+    .topbar a.logout { color:#fff; margin-left:10px; font-size:.85rem; }
+    .content { padding:18px 16px 24px; }
+    .form-control, .form-select { border-radius:14px; border-color:#D3DEDB; padding:11px 14px; }
+    .form-control:focus, .form-select:focus { border-color:var(--brand); box-shadow:0 0 0 .2rem rgba(15,118,110,.15); }
+    .btn-brand { background:var(--brand); color:#fff; border-radius:14px; padding:11px; font-weight:600; border:0; }
+    .btn-brand:hover { background:var(--brand-dark); color:#fff; }
+    .auth-card { background:#fff; border-radius:22px; padding:24px; margin-top:12px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+    .chips { display:flex; gap:8px; margin:14px 0; }
+    .chip { padding:6px 16px; border-radius:20px; background:#fff; color:var(--ink); text-decoration:none; font-size:.9rem; border:1px solid #D3DEDB; }
+    .chip.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .task { background:#fff; border-radius:18px; padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .task .title { font-weight:600; font-size:1.02rem; }
+    .task.is-done .title { text-decoration:line-through; color:#8A9A97; }
+    .task .desc { color:var(--muted); font-size:.9rem; margin-top:2px; }
+    .status { font-size:.72rem; padding:3px 10px; border-radius:12px; font-weight:600; }
+    .status.pending { background:#FDF1D6; color:#8A5A00; }
+    .status.done { background:#D8F2E4; color:#17673F; }
+    .actions { display:flex; gap:8px; margin-top:12px; }
+    .actions form { margin:0; }
+    .btn-sm { border-radius:12px; padding:5px 14px; font-size:.85rem; }
+    .fab-wrap { position:sticky; bottom:22px; display:flex; justify-content:flex-end; padding:0 20px 22px; pointer-events:none; }
+    .fab { pointer-events:auto; width:58px; height:58px; border-radius:50%; background:var(--brand); color:#fff; border:0;
+           font-size:2rem; line-height:1; box-shadow:0 6px 16px rgba(15,118,110,.45); }
+    .modal-content { border-radius:22px; border:0; }
+    .empty { text-align:center; color:var(--muted); padding:40px 10px; }
+    .alert { border-radius:14px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="app">
+        <div class="topbar">
+          <h1 class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="">TaskFlow</h1>
+          {% if session.get('user_id') %}
+          <div class="user">{{ session['username'] }}<a class="logout" href="{{ url_for('logout') }}">Log out</a></div>
+          {% endif %}
+        </div>
+        <div class="content">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endwith %}
+          {% block content %}{% endblock %}
+        </div>
+        {% block fab %}{% endblock %}
+      </div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

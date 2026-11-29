@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-card">
+  <h4 class="mb-3">Edit task</h4>
+  <form method="post">
+    <input class="form-control mb-3" name="title" value="{{ task['title'] }}" required>
+    <textarea class="form-control mb-3" name="description" rows="3">{{ task['description'] }}</textarea>
+    <select class="form-select mb-4" name="status">
+      <option value="Pending" {{ 'selected' if task['status'] == 'Pending' }}>Pending</option>
+      <option value="Done" {{ 'selected' if task['status'] == 'Done' }}>Done</option>
+    </select>
+    <button class="btn btn-brand w-100 mb-2">Save changes</button>
+    <a class="btn btn-link w-100" href="{{ url_for('index') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

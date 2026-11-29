@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search tasks">
+</form>
+
+<div class="chips">
+  <a class="chip {{ 'active' if not status }}" href="{{ url_for('index', q=q) }}">All</a>
+  <a class="chip {{ 'active' if status == 'Pending' }}" href="{{ url_for('index', q=q, status='Pending') }}">Pending</a>
+  <a class="chip {{ 'active' if status == 'Done' }}" href="{{ url_for('index', q=q, status='Done') }}">Done</a>
+</div>
+
+{% if tasks %}
+  {% for t in tasks %}
+  <div class="task {{ 'is-done' if t['status'] == 'Done' }}">
+    <div class="d-flex justify-content-between align-items-start">
+      <div class="title">{{ t['title'] }}</div>
+      <span class="status {{ 'done' if t['status'] == 'Done' else 'pending' }}">{{ t['status'] }}</span>
+    </div>
+    {% if t['description'] %}<div class="desc">{{ t['description'] }}</div>{% endif %}
+    <div class="actions">
+      <form method="post" action="{{ url_for('done', task_id=t['id']) }}">
+        {% if t['status'] == 'Pending' %}
+          <button class="btn btn-sm btn-outline-success">Done</button>
+        {% else %}
+          <button class="btn btn-sm btn-outline-secondary">Undo</button>
+        {% endif %}
+      </form>
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit', task_id=t['id']) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete', task_id=t['id']) }}" onsubmit="return confirm('Delete this task?')">
+        <button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty">No tasks here yet.<br>Tap + to add your first task.</div>
+{% endif %}
+{% endblock %}
+
+{% block fab %}
+<div class="fab-wrap">
+  <button class="fab" data-bs-toggle="modal" data-bs-target="#addModal" aria-label="Add task">+</button>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-2">
+      <div class="modal-body">
+        <h5 class="mb-3">New task</h5>
+        <form method="post" action="{{ url_for('add') }}">
+          <input class="form-control mb-3" name="title" placeholder="What do you need to do?" required>
+          <textarea class="form-control mb-3" name="description" rows="3" placeholder="Notes (optional)"></textarea>
+          <button class="btn btn-brand w-100">Add task</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

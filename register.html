@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-card">
+  <img class="auth-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="TaskFlow logo">
+  <h4 class="mb-1 text-center">Create your account</h4>
+  <p class="text-muted mb-4 text-center">You'll be signed in right away.</p>
+  <form method="post">
+    <input class="form-control mb-3" name="username" placeholder="Username" required>
+    <input class="form-control mb-4" type="password" name="password" placeholder="Password (6+ characters)" required>
+    <button class="btn btn-brand w-100">Create account</button>
+  </form>
+  <p class="mt-4 mb-0 text-center">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}
