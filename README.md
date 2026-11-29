@@ -40,7 +40,7 @@ Open http://127.0.0.1:5000
 <img width="200" height="400" alt="Screenshot 2026-11-29 172005" src="https://github.com/user-attachments/assets/5714f8eb-942e-4fe4-a8ba-7a1412409750" />
 
 - all tasks -
-  <img width="200" height="400" alt="Screenshot 2026-11-29 172055" src="https://github.com/user-attachments/assets/cc646ef8-17c7-480b-9214-a5418f42aea0" />
+<img width="200" height="400" alt="Screenshot 2026-11-29 172055" src="https://github.com/user-attachments/assets/cc646ef8-17c7-480b-9214-a5418f42aea0" />
   
 
 
